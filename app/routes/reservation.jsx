@@ -1,4 +1,8 @@
 import { supabase } from "../lib/supabase";
+import Input from "../components/Input";
+import PickupTimeSelector from "../components/PickupTimeSelector";
+import ReservationSummary from "../components/ReservationSummary";
+import Button from "../components/Button";
 
 // fetches the selected product and its pickup information
 export async function clientLoader({ params, request }) {
@@ -84,6 +88,54 @@ export default function Reservation({ loaderData }) {
           {pickup.address}, {pickup.postal_code} {pickup.city}
         </p>
       </section>
+      
+      <form className="space-y-6" onSubmit={(event) => event.preventDefault()}>
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">Contact details</h2>
+
+          <p className="text-sm text-text-02">
+            Enter your contact details for your reservation.
+          </p>
+
+          {/* name identifies each input when we retrieve the submitted form data */}
+          <Input
+            label="Full name"
+            name="name"
+            placeholder="Enter your full name"
+          />
+
+          {/* email type allows the browser to check the email format */}
+          <Input
+            label="Email address"
+            name="email"
+            type="email"
+            placeholder="Enter your email"
+          />
+
+          {/* tel displays a phone-friendly keyboard on mobile devices */}
+          <Input
+            label="Phone number"
+            name="phone"
+            type="tel"
+            placeholder="Enter your phone number"
+          />
+        </section>
+
+        <PickupTimeSelector />
+
+        {/* reuse the product and quantity fetched through clientLoader */}
+        <ReservationSummary
+          product={product}
+          quantity={quantity}
+        />
+
+        <Button
+          type="submit"
+          className="bg-primary text-text-inverse w-full"
+        >
+          Confirm Reservation
+        </Button>
+      </form>
     </main>
   );
 }
