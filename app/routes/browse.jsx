@@ -1,14 +1,17 @@
 import { Link } from "react-router";
 import { supabase } from "../lib/supabase";
 import ProductList from "../components/ProductList";
+import ProductFilters from "../components/ProductFilters";
 
 // how many products we want to display on each page
 const productsPerPage = 6;
 
 // clientLoader fetches data on the client before rendering the browse page
 export async function clientLoader({ request }) {
-  // get the current url so we can access the page parameter
   const url = new URL(request.url);
+
+  // get the selected category from the url, default to all products
+  const category = url.searchParams.get("category") || "";
 
   // convert the page parameter to a number, default to page 1
   const pageNumber = Number(url.searchParams.get("page"));
@@ -20,20 +23,26 @@ export async function clientLoader({ request }) {
   const from = (page - 1) * productsPerPage;
   const to = from + productsPerPage - 1;
 
-  // count gives us the total number of matching products
-  // we need this to calculate how many pages we have
-  const { data, error, count } = await supabase
+  // prepare the query without executing it yet
+  let query = supabase
     .from("product_listings")
     .select("*", { count: "exact" })
     .eq("status", "available")
 
     // gt() means greater than, we only want products with more than 0 in stock
-    .gt("available_quantity", 0)
+    .gt("available_quantity", 0);
 
-    // keep the products in a consistent order when switching pages
+  // if a category is selected, add another condition to our query
+  // eq() means equal to, so only products from that category will be fetched
+  if (category) {
+    query = query.eq("category", category);
+  }
+
+  // execute the query after adding all our filtering conditions
+  const { data, error, count } = await query
     .order("id")
 
-    // range() fetches products between two indexes
+    // range() limits how many products we fetch for the current page
     .range(from, to);
 
   if (error) {
@@ -43,19 +52,22 @@ export async function clientLoader({ request }) {
   // ceil() rounds up so remaining products get their own page
   const totalPages = Math.ceil(count / productsPerPage);
 
-  // return everything we need to display products and pagination
-  return { products: data, page, totalPages, count };
+  // return the products, pagination information and selected category
+  return { products: data, page, totalPages, count, category };
 }
 
 export default function Browse({ loaderData }) {
-  const { products, page, totalPages, count } = loaderData;
+  const { products, page, totalPages, count, category } = loaderData;
 
   return (
     <main className="p-4 space-y-4">
       <h1 className="text-2xl font-bold">Browse products</h1>
 
-      {/* displays the total number of available products */}
-      <p>{count} products</p>
+      <div className="flex items-start justify-between gap-4">
+        <p>{count} products</p>
+
+        <ProductFilters category={category} />
+      </div>
 
       <ProductList products={products} />
 
@@ -63,9 +75,9 @@ export default function Browse({ loaderData }) {
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-4">
 
-          {/* only show previous if we are not on the first page */}
+          {/* keep the selected category when switching pages */}
           {page > 1 && (
-            <Link to={`?page=${page - 1}`}>
+            <Link to={`?page=${page - 1}&category=${encodeURIComponent(category)}`}>
               Previous
             </Link>
           )}
@@ -74,9 +86,8 @@ export default function Browse({ loaderData }) {
             {page} / {totalPages}
           </span>
 
-          {/* only show next if there are more pages */}
           {page < totalPages && (
-            <Link to={`?page=${page + 1}`}>
+            <Link to={`?page=${page + 1}&category=${encodeURIComponent(category)}`}>
               Next
             </Link>
           )}
