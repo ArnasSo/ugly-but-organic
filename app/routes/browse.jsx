@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { supabase } from "../lib/supabase";
 import ProductList from "../components/ProductList";
 import ProductFilters from "../components/ProductFilters";
+import SearchBar from "../components/SearchBar";
 
 // how many products we want to display on each page
 const productsPerPage = 6;
@@ -15,9 +16,8 @@ export async function clientLoader({ request }) {
 
   // convert the page parameter to a number, default to page 1
   const pageNumber = Number(url.searchParams.get("page"));
-  const page = Number.isSafeInteger(pageNumber) && pageNumber > 0
-    ? pageNumber
-    : 1;
+  const page =
+    Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
 
   // calculate which products to fetch based on the current page
   const from = (page - 1) * productsPerPage;
@@ -61,7 +61,7 @@ export default function Browse({ loaderData }) {
 
   return (
     <main className="p-4 space-y-4">
-      <h1 className="text-2xl font-bold">Browse products</h1>
+      <SearchBar />
 
       <div className="flex items-start justify-between gap-4">
         <p>{count} products</p>
@@ -74,10 +74,11 @@ export default function Browse({ loaderData }) {
       {/* only display pagination if we have more than one page */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-4">
-
           {/* keep the selected category when switching pages */}
           {page > 1 && (
-            <Link to={`?page=${page - 1}&category=${encodeURIComponent(category)}`}>
+            <Link
+              to={`?page=${page - 1}&category=${encodeURIComponent(category)}`}
+            >
               Previous
             </Link>
           )}
@@ -87,11 +88,12 @@ export default function Browse({ loaderData }) {
           </span>
 
           {page < totalPages && (
-            <Link to={`?page=${page + 1}&category=${encodeURIComponent(category)}`}>
+            <Link
+              to={`?page=${page + 1}&category=${encodeURIComponent(category)}`}
+            >
               Next
             </Link>
           )}
-
         </div>
       )}
     </main>
