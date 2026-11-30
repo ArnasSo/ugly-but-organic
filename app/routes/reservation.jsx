@@ -53,6 +53,28 @@ export default function Reservation({ loaderData }) {
   // calculate the total using the price fetched from supabase
   const totalPrice = product.price * quantity;
 
+  function handleSubmit(event) {
+    // preventDefault stops the browser from reloading the page
+    event.preventDefault();
+
+    // FormData collects the values from the inputs inside our form
+    const formData = new FormData(event.currentTarget);
+
+    // get() retrieves an input value based on its name attribute
+    const name = formData.get("name");
+    const email = formData.get("email");
+    const phone = formData.get("phone");
+    const pickupTime = formData.get("pickup_time");
+
+    // check that the user has filled in all contact details
+    if (!name.trim() || !email.trim() || !phone.trim() || !pickupTime) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    alert("Form completed successfully.");
+  }
+
   return (
     <main className="p-4 space-y-6">
       <h1 className="text-xl font-bold text-center">Reservation</h1>
@@ -88,8 +110,8 @@ export default function Reservation({ loaderData }) {
           {pickup.address}, {pickup.postal_code} {pickup.city}
         </p>
       </section>
-      
-      <form className="space-y-6" onSubmit={(event) => event.preventDefault()}>
+
+      <form className="space-y-6" onSubmit={handleSubmit}>
         <section className="space-y-3">
           <h2 className="text-lg font-bold">Contact details</h2>
 
