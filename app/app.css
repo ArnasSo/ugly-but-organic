@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@theme {
+  /* brand colours */
+  --color-primary: #285C42;
+  --color-secondary: #D5E87C;
+
+  /* text colours */
+  --color-text-01: #212121;
+  --color-text-02: #484848;
+  --color-text-03: #707070;
+  --color-text-inverse: #FFFFFF;
+
+  /* background and surface */
+  --color-background: #F7F9F2;
+  --color-surface: #FFFFFF;
+  --color-border: #D4D4D4;
+
+  /* semantic colours */
+  --color-success: #34764A;
+  --color-error: #B83232;
+  --color-warning: #976019;
+
+  /* typography */
+  --font-sans: "Inter", sans-serif;
+}
