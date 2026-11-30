@@ -2,6 +2,7 @@ import { supabase } from "../lib/supabase";
 import { useState } from "react";
 import QuantitySelector from "../components/QuantitySelector";
 import PickupInfo from "../components/PickupInfo";
+import FarmerCard from "../components/FarmerCard";
 
 // fetches an individual product based on the id in the url
 export async function clientLoader({ params }) {
@@ -105,7 +106,7 @@ export default function Product({ loaderData }) {
 
         <PickupInfo pickup={pickup} />
 
-        {/* farmer card component will go here */}
+        <FarmerCard />
 
       </div>
     </main>
