@@ -1,4 +1,6 @@
 import { supabase } from "../lib/supabase";
+import { useState } from "react";
+import QuantitySelector from "../components/QuantitySelector";
 
 // fetches an individual product based on the id in the url
 export async function clientLoader({ params }) {
@@ -26,7 +28,14 @@ export async function clientLoader({ params }) {
 }
 
 export default function Product({ loaderData }) {
+
   const { product } = loaderData;
+
+  // useState stores the selected quantity, starting with 1
+  const [quantity, setQuantity] = useState(1);
+
+  // calculate the total price based on the selected quantity
+  const totalPrice = product.price * quantity;
 
   return (
     <main>
@@ -44,13 +53,20 @@ export default function Product({ loaderData }) {
 
           {/* location will be added when we fetch pickup information */}
 
-          {/* quantity selector will be added in the next step */}
+          {/* pass the quantity and setQuantity so the child component can update our state */}
+          <QuantitySelector
+            quantity={quantity}
+            setQuantity={setQuantity}
+            availableQuantity={product.available_quantity}
+            unit={product.unit}
+          />
 
+          {/* toFixed(2) displays the price with two decimal places */}
           <p className="text-xl font-bold">
-            {product.price} DKK
+            {totalPrice.toFixed(2)} DKK
           </p>
 
-          {/* reservation link will be added after quantity selection */}
+          {/* reservation link will be added later */}
         </section>
 
         {/* general benefits of purchasing through our app */}
