@@ -1,11 +1,11 @@
 import { supabase } from "../lib/supabase";
 import { useState } from "react";
 import QuantitySelector from "../components/QuantitySelector";
+import PickupInfo from "../components/PickupInfo";
 
 // fetches an individual product based on the id in the url
 export async function clientLoader({ params }) {
   // params contains the dynamic parts of our route
-  // we use params.id because our route is product/:id
   const productId = params.id;
 
   const { data, error } = await supabase
@@ -16,20 +16,30 @@ export async function clientLoader({ params }) {
     .eq("id", productId)
 
     // single() returns one object instead of an array
-    // we use it because we only need one product on this page
     .single();
 
   if (error) {
     throw new Error(error.message);
   }
 
-  // return the fetched product so we can access it through loaderData
-  return { product: data };
+  // fetch the pickup location using the pickup_location_id stored in the product
+  const { data: pickup, error: pickupError } = await supabase
+    .from("pickup_locations")
+    .select("*")
+    .eq("id", data.pickup_location_id)
+    .single();
+
+  if (pickupError) {
+    throw new Error(pickupError.message);
+  }
+
+  // return both objects so we can use them on the product page
+  return { product: data, pickup };
 }
 
 export default function Product({ loaderData }) {
 
-  const { product } = loaderData;
+  const { product, pickup } = loaderData;
 
   // useState stores the selected quantity, starting with 1
   const [quantity, setQuantity] = useState(1);
@@ -50,6 +60,8 @@ export default function Product({ loaderData }) {
         {/* main product details */}
         <section className="space-y-2">
           <h1 className="text-xl font-bold">{product.name}</h1>
+
+          <p className="text-text-02">{pickup.city}</p>
 
           {/* location will be added when we fetch pickup information */}
 
@@ -91,7 +103,7 @@ export default function Product({ loaderData }) {
           </ul>
         </section>
 
-        {/* pickup information component will go here */}
+        <PickupInfo pickup={pickup} />
 
         {/* farmer card component will go here */}
 
