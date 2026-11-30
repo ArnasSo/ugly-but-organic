@@ -13,7 +13,7 @@ export default function Navigation({ onClose }) {
         </li>
 
         <li>
-          <NavLink to="/browse" onClick={onClose}>
+          <NavLink to="/browse?page=1" onClick={onClose}>
             Browse products
           </NavLink>
         </li>
