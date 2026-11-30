@@ -1,3 +1,23 @@
-export default function Navigation() {
-  return null;
+import { NavLink } from "react-router";
+
+// navigation links for the hamburger menu in the header
+export default function Navigation({ onClose }) {
+  // onClose allows us to close the menu after selecting a link
+  return (
+    <nav>
+      <ul className="flex flex-col gap-4 p-4">
+        <li>
+          <NavLink to="/" end onClick={onClose}>
+            Home
+          </NavLink>
+        </li>
+
+        <li>
+          <NavLink to="/browse" onClick={onClose}>
+            Browse products
+          </NavLink>
+        </li>
+      </ul>
+    </nav>
+  );
 }
