@@ -17,14 +17,6 @@ export default function Header() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Search"
-            className="flex h-11 w-11 items-center justify-center"
-          >
-            <img src="/tabler_search.svg" alt="" className="h-6 w-6" />
-          </button>
-
-          <button
-            type="button"
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
