@@ -4,6 +4,7 @@ export default function Input({
   type = "text",
   label,
   name,
+  defaultValue,
 }) {
   return (
     <div className="flex w-full flex-col gap-1">
@@ -31,6 +32,7 @@ export default function Input({
           type={type}
           placeholder={placeholder}
           aria-label={label ? undefined : placeholder}
+          defaultValue={defaultValue}
           className="w-full min-w-0 bg-transparent py-3
           text-sm font-normal text-text-01
           placeholder:text-text-03 outline-none"
