@@ -13,6 +13,8 @@ export async function clientLoader({ request }) {
 
   // get the selected category from the url, default to all products
   const category = url.searchParams.get("category") || "";
+  // get the search term from the url
+  const search = url.searchParams.get("search")?.trim() || "";
 
   // convert the page parameter to a number, default to page 1
   const pageNumber = Number(url.searchParams.get("page"));
@@ -38,6 +40,11 @@ export async function clientLoader({ request }) {
     query = query.eq("category", category);
   }
 
+  // filter products by name
+  if (search) {
+    query = query.ilike("name", `%${search}%`);
+  }
+
   // execute the query after adding all our filtering conditions
   const { data, error, count } = await query
     .order("id")
@@ -53,15 +60,15 @@ export async function clientLoader({ request }) {
   const totalPages = Math.ceil(count / productsPerPage);
 
   // return the products, pagination information and selected category
-  return { products: data, page, totalPages, count, category };
+  return { products: data, page, totalPages, count, category, search };
 }
 
 export default function Browse({ loaderData }) {
-  const { products, page, totalPages, count, category } = loaderData;
+  const { products, page, totalPages, count, category, search } = loaderData;
 
   return (
     <main className="p-4 space-y-4">
-      <SearchBar />
+      <SearchBar search={search} category={category} />
 
       <div className="flex items-start justify-between gap-4">
         <p>{count} products</p>
@@ -77,7 +84,7 @@ export default function Browse({ loaderData }) {
           {/* keep the selected category when switching pages */}
           {page > 1 && (
             <Link
-              to={`?page=${page - 1}&category=${encodeURIComponent(category)}`}
+              to={`?page=${page - 1}&category=${encodeURIComponent(category)}&search=${encodeURIComponent(search)}`}
             >
               Previous
             </Link>
@@ -89,7 +96,7 @@ export default function Browse({ loaderData }) {
 
           {page < totalPages && (
             <Link
-              to={`?page=${page + 1}&category=${encodeURIComponent(category)}`}
+              to={`?page=${page + 1}&category=${encodeURIComponent(category)}&search=${encodeURIComponent(search)}`}
             >
               Next
             </Link>
