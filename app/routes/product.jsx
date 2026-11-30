@@ -3,6 +3,7 @@ import { useState } from "react";
 import QuantitySelector from "../components/QuantitySelector";
 import PickupInfo from "../components/PickupInfo";
 import FarmerCard from "../components/FarmerCard";
+import { Link } from "react-router";
 
 // fetches an individual product based on the id in the url
 export async function clientLoader({ params }) {
@@ -79,7 +80,13 @@ export default function Product({ loaderData }) {
             {totalPrice.toFixed(2)} DKK
           </p>
 
-          {/* reservation link will be added later */}
+          {/* pass the product id and selected quantity through the url */}
+          <Link
+            to={`/reserve/${product.id}?quantity=${quantity}`}
+            className="inline-block bg-primary text-text-inverse rounded-md px-4 py-3"
+          >
+            Reserve for pickup
+          </Link>
         </section>
 
         {/* general benefits of purchasing through our app */}
