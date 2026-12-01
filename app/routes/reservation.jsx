@@ -3,6 +3,7 @@ import Input from "../components/Input";
 import PickupTimeSelector from "../components/PickupTimeSelector";
 import ReservationSummary from "../components/ReservationSummary";
 import Button from "../components/Button";
+import { useNavigate } from "react-router";
 
 // fetches the selected product and its pickup information
 export async function clientLoader({ params, request }) {
@@ -53,26 +54,46 @@ export default function Reservation({ loaderData }) {
   // calculate the total using the price fetched from supabase
   const totalPrice = product.price * quantity;
 
-  function handleSubmit(event) {
-    // preventDefault stops the browser from reloading the page
+  // useNavigate allows us to redirect the user after a successful reservation
+  const navigate = useNavigate();
+
+  async function handleSubmit(event) {
+    // prevent the browser from reloading the page
     event.preventDefault();
 
-    // FormData collects the values from the inputs inside our form
+    // collect the values from our form inputs
     const formData = new FormData(event.currentTarget);
 
-    // get() retrieves an input value based on its name attribute
     const name = formData.get("name");
     const email = formData.get("email");
     const phone = formData.get("phone");
     const pickupTime = formData.get("pickup_time");
 
-    // check that the user has filled in all contact details
+    // trim() removes extra spaces so users cannot submit empty contact details
     if (!name.trim() || !email.trim() || !phone.trim() || !pickupTime) {
       alert("Please fill in all fields.");
       return;
     }
 
-    alert("Form completed successfully.");
+    // rpc() allows us to call a function created in our supabase database
+    // the parameter names must match the ones defined in our sql function
+    const { data, error } = await supabase.rpc("create_reservation", {
+      p_product_id: product.id,
+      p_quantity: quantity,
+      p_name: name,
+      p_email: email,
+      p_phone: phone,
+      p_pickup_time: pickupTime,
+    });
+
+    // stop the submission if supabase returns an error
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    // data contains the reservation id returned by our database function
+    navigate(`/reservation/${data}`);
   }
 
   return (
