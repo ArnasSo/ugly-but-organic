@@ -10,13 +10,13 @@ export default function Home() {
 
           <p className="mt-2 text-sm font-normal text-text-02">
             Reserve affordable organic produce online and pick up at the next
-            farmers’ market in Aarhus.
+            farmers' market in Aarhus.
           </p>
         </div>
 
         <img
-          src={undefined}
-          alt=""
+          src="/images/home/hero.webp"
+          alt="Smiling woman holding peppers in front of a display of peppers"
           className="aspect-3/2 w-full bg-border object-cover"
         />
 
@@ -28,50 +28,6 @@ export default function Home() {
           >
             Start browsing
           </Link>
-        </div>
-      </section>
-
-      {/* brand values */}
-      <section className="px-5 py-6">
-        <h2 className="text-xl font-bold">Good food. Less waste.</h2>
-
-        <p className="mt-2 text-sm text-text-02">
-          We connect local farmers and consumers to make organic produce more
-          affordable and reduce food waste.
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <article className="overflow-hidden rounded-lg bg-surface">
-            <img
-              src={undefined}
-              alt=""
-              className="aspect-4/3 w-full bg-border object-cover"
-            />
-
-            <div className="p-3">
-              <h3 className="text-base font-semibold">Naturally organic</h3>
-
-              <p className="mt-1 text-sm text-text-02">
-                Good food in all shapes and sizes.
-              </p>
-            </div>
-          </article>
-
-          <article className="overflow-hidden rounded-lg bg-surface">
-            <img
-              src={undefined}
-              alt=""
-              className="aspect-4/3 w-full bg-border object-cover"
-            />
-
-            <div className="p-3">
-              <h3 className="text-base font-semibold">Support local</h3>
-
-              <p className="mt-1 text-sm text-text-02">
-                Buy directly from local farmers.
-              </p>
-            </div>
-          </article>
         </div>
       </section>
 
@@ -145,10 +101,10 @@ export default function Home() {
           </p>
 
           <img
-            src={undefined}
-            alt=""
+            src="/images/home/restaurant.webp"
+            alt="Chef plating beetroot with plates of rocket salad nearby"
             className="mt-4 aspect-video w-full rounded-md
-            bg-white/10 object-cover"
+  bg-white/10 object-cover"
           />
 
           <button
