@@ -13,6 +13,7 @@ export async function clientLoader({ request }) {
 
   // get the selected category from the url, default to all products
   const category = url.searchParams.get("category") || "";
+
   // get the search term from the url
   const search = url.searchParams.get("search")?.trim() || "";
 
@@ -28,7 +29,13 @@ export async function clientLoader({ request }) {
   // prepare the query without executing it yet
   let query = supabase
     .from("product_listings")
-    .select("*", { count: "exact" })
+
+    // only fetch the columns that our product cards need
+    // count is still needed for pagination and the total product count
+    .select(
+      "id, name, price, unit, available_quantity, image_url, thumbnail_url",
+      { count: "exact" }
+    )
     .eq("status", "available")
 
     // gt() means greater than, we only want products with more than 0 in stock
