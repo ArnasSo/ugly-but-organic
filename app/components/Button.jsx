@@ -7,9 +7,12 @@ export default function Button({
   disabled = false,
   // className allows us to change the styling when needed
   className = "bg-primary text-white",
+  // collect any additional attributes passed to the button
+  ...props
 }) {
   return (
     <button
+      {...props}
       type={type}
       onClick={onClick}
       disabled={disabled}
