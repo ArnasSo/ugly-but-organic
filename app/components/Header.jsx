@@ -5,20 +5,35 @@ import Navigation from "./Navigation.jsx";
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  function closeMenu() {
+    // return focus to the menu button before hiding the navigation
+    document.getElementById("menu-toggle")?.focus();
+
+    setIsMenuOpen(false);
+  }
+
   return (
     <header className="bg-background text-text-01">
       <div className="flex items-center justify-between px-5 py-3">
         {/* logo */}
-        <NavLink to="/" className="flex items-center gap-2">
-          <span className="text-xl font-bold">🌱 Oddganic</span>
+        <NavLink
+          to="/"
+          aria-label="Oddganic home"
+          className="flex items-center gap-2"
+        >
+          <span className="text-xl font-bold">
+            <span aria-hidden="true">🌱</span> Oddganic
+          </span>
         </NavLink>
 
         {/* header icons */}
         <div className="flex items-center gap-2">
           <button
+            id="menu-toggle"
             type="button"
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
+            aria-controls="main-navigation"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="flex h-11 w-11 items-center justify-center"
           >
@@ -27,8 +42,8 @@ export default function Header() {
         </div>
       </div>
 
-      {/* navigation menu */}
-      {isMenuOpen && <Navigation onClose={() => setIsMenuOpen(false)} />}
+      {/* keep the navigation available in the dom so aria-controls can reference it */}
+      <Navigation isOpen={isMenuOpen} onClose={closeMenu} />
     </header>
   );
 }
