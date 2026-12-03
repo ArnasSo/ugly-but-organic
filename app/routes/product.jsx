@@ -87,7 +87,9 @@ export default function Product({ loaderData }) {
       <div className="p-4 space-y-6">
         {/* main product details */}
         <section className="space-y-2">
-          <h1 className="text-xl font-bold">{product.name}</h1>
+          <h1 tabIndex={-1} className="text-xl font-bold">
+            {product.name}
+          </h1>
 
           <p className="text-text-02">{pickup.city}</p>
 

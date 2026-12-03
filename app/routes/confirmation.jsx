@@ -31,7 +31,7 @@ export default function Confirmation({ loaderData }) {
   return (
     <main className="p-4 space-y-6">
       <section className="text-center space-y-3">
-        <h1 className="text-xl font-bold">
+        <h1 tabIndex={-1} className="text-xl font-bold">
           {reservation.status === "confirmed"
             ? "Thanks for your reservation!"
             : "Reservation details"}

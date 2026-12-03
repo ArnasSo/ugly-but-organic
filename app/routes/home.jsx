@@ -11,7 +11,9 @@ export default function Home() {
       {/* hero section */}
       <section>
         <div className="px-6 py-6">
-          <h1 className="text-xl font-bold">Odd looks. Organic goodness.</h1>
+          <h1 tabIndex={-1} className="text-xl font-bold">
+            Odd looks. Organic goodness.
+          </h1>
 
           <p className="mt-2 text-sm font-normal text-text-02">
             Reserve affordable organic produce online and pick up at the next

@@ -122,7 +122,9 @@ export default function Reservation({ loaderData }) {
 
   return (
     <main className="p-4 space-y-6">
-      <h1 className="text-xl font-bold text-center">Reservation</h1>
+      <h1 tabIndex={-1} className="text-xl font-bold text-center">
+        Reservation
+      </h1>
 
       {/* selected product */}
       <section className="flex gap-4 border-b border-border pb-4">
