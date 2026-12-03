@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Form } from "react-router";
 import Button from "./Button";
 
-// receives the currently selected category from the browse page
-export default function ProductFilters({ category }) {
+// receives the selected category and active search from the browse page
+export default function ProductFilters({ category, search }) {
   // useState allows us to keep track of whether the filter menu is open
   const [isOpen, setIsOpen] = useState(false);
 
@@ -30,11 +30,9 @@ export default function ProductFilters({ category }) {
         Filters
       </Button>
 
-      {/* && is used for conditional rendering */}
       {/* the form is only rendered when isOpen is true */}
       {isOpen && (
-        // using react router Form with get method to send the selected
-        // filter values through the url instead of modifying the database
+        // using react router Form with get method to update the url
         // onSubmit closes the filter menu after applying the filter
         <Form
           method="get"
@@ -44,8 +42,6 @@ export default function ProductFilters({ category }) {
           {/* htmlFor connects the label to the select element with the same id */}
           <label htmlFor="category">Category</label>
 
-          {/* select creates a dropdown where the user can choose a category */}
-          {/* name defines the parameter name that will appear in the url */}
           {/* defaultValue keeps the previously selected category visible */}
           <select
             id="category"
@@ -59,10 +55,13 @@ export default function ProductFilters({ category }) {
             <option value="Fruits">Fruits</option>
           </select>
 
+          {/* preserve the active search when applying a category */}
+          <input type="hidden" name="search" value={search} />
+
+          {/* start from the first page when applying filters */}
           <input type="hidden" name="page" value="1" />
 
-          {/* type submit triggers the form submission and updates the url */}
-          {/* this also triggers our clientLoader to fetch the filtered products */}
+          {/* submitting the form triggers our clientLoader */}
           <Button type="submit">Apply filters</Button>
         </Form>
       )}
