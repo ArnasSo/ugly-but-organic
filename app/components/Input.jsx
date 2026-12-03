@@ -15,11 +15,13 @@ export default function Input({
         </label>
       )}
 
-      {/* input container */}
+      {/* focus-within applies the outline when the input inside receives focus */}
       <div
-        className={`flex items-center gap-2 border border-text-03
-          bg-surface px-3 focus-within:ring-2
-          focus-within:ring-primary
+        className={`flex items-center gap-2 border border-control-border
+          bg-surface px-3
+          focus-within:outline-2
+          focus-within:outline-offset-3
+          focus-within:outline-focus
           ${variant === "search" ? "rounded-md" : "rounded-xl"}`}
       >
         {variant === "search" && (
