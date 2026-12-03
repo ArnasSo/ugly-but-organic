@@ -5,22 +5,33 @@ import ReservationSummary from "../components/ReservationSummary";
 import Button from "../components/Button";
 import { useNavigate } from "react-router";
 
-// fetches the selected product and its pickup information
+// fetches the selected product and its pickup location in one request
 export async function clientLoader({ params, request }) {
-  // productId comes from our dynamic route reserve/:productId
   const productId = params.productId;
 
-  // get the quantity from the url and convert it from a string to a number
+  // get the selected quantity from the url
   const url = new URL(request.url);
   const quantity = Number(url.searchParams.get("quantity") || 1);
 
   const { data: product, error } = await supabase
     .from("product_listings")
 
-    // only fetch the product information needed for the reservation
-    .select(
-      "id, name, price, unit, available_quantity, image_url, thumbnail_url, pickup_location_id"
-    )
+    // include the related pickup location instead of making a second request
+    .select(`
+      id,
+      name,
+      price,
+      unit,
+      available_quantity,
+      image_url,
+      thumbnail_url,
+      pickup_locations (
+        name,
+        address,
+        postal_code,
+        city
+      )
+    `)
     .eq("id", productId)
     .eq("status", "available")
     .single();
@@ -29,7 +40,7 @@ export async function clientLoader({ params, request }) {
     throw new Error(error.message);
   }
 
-  // check that the quantity is a whole number and within available stock
+  // make sure the requested quantity is valid
   if (
     !Number.isInteger(quantity) ||
     quantity < 1 ||
@@ -38,17 +49,11 @@ export async function clientLoader({ params, request }) {
     throw new Error("Invalid product quantity");
   }
 
-  // get the pickup location associated with the selected product
-  const { data: pickup, error: pickupError } = await supabase
-    .from("pickup_locations")
+  // get the pickup location from the nested response
+  const pickup = product.pickup_locations;
 
-    // we only display the pickup location name and address on this page
-    .select("name, address, postal_code, city")
-    .eq("id", product.pickup_location_id)
-    .single();
-
-  if (pickupError) {
-    throw new Error(pickupError.message);
+  if (!pickup) {
+    throw new Error("Pickup location not found");
   }
 
   return { product, pickup, quantity };
