@@ -12,7 +12,11 @@ export async function clientLoader({ params }) {
 
   const { data, error } = await supabase
     .from("product_listings")
-    .select("*")
+
+    // only fetch the product information that we use on this page
+    .select(
+      "id, name, price, unit, available_quantity, image_url, thumbnail_url, description, condition, discount_reason, pickup_location_id"
+    )
 
     // eq() means equal to, we only want the product with the matching id
     .eq("id", productId)
@@ -27,7 +31,11 @@ export async function clientLoader({ params }) {
   // fetch the pickup location using the pickup_location_id stored in the product
   const { data: pickup, error: pickupError } = await supabase
     .from("pickup_locations")
-    .select("*")
+
+    // only fetch the information displayed in our pickup section
+    .select(
+      "name, address, postal_code, city, pickup_hours, instructions"
+    )
     .eq("id", data.pickup_location_id)
     .single();
 
