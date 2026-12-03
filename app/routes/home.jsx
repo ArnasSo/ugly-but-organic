@@ -100,9 +100,11 @@ export default function Home() {
             directly with local farmers.
           </p>
 
+          {/* lazy loading allows the browser to defer images further down the page */}
           <img
             src="/images/home/restaurant.webp"
             alt="Chef plating beetroot with plates of rocket salad nearby"
+            loading="lazy"
             className="mt-4 aspect-video w-full rounded-md
   bg-white/10 object-cover"
           />

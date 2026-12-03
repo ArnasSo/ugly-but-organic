@@ -74,9 +74,18 @@ export default function Confirmation({ loaderData }) {
         <h2 className="text-lg font-bold">Reservation Summary</h2>
 
         <div className="flex gap-4">
+          {/* use the thumbnail when a smaller image is enough */}
           <img
-            src={reservation.image_url}
+            src={reservation.thumbnail_url || reservation.image_url}
+            srcSet={
+              reservation.thumbnail_url
+                ? `${reservation.thumbnail_url} 400w, ${reservation.image_url} 800w`
+                : undefined
+            }
+            sizes="33vw"
             alt={reservation.product_name}
+            width={400}
+            height={400}
             className="w-1/3 aspect-square object-cover"
           />
 

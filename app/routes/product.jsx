@@ -40,7 +40,6 @@ export async function clientLoader({ params }) {
 }
 
 export default function Product({ loaderData }) {
-
   const { product, pickup } = loaderData;
 
   // useState stores the selected quantity, starting with 1
@@ -51,8 +50,15 @@ export default function Product({ loaderData }) {
 
   return (
     <main>
+      {/* the image takes up the full page width, so we use 100vw */}
       <img
         src={product.image_url}
+        srcSet={
+          product.thumbnail_url
+            ? `${product.thumbnail_url} 400w, ${product.image_url} 800w`
+            : undefined
+        }
+        sizes="100vw"
         alt={product.name}
         className="w-full aspect-[3/2] object-cover"
       />
@@ -64,8 +70,6 @@ export default function Product({ loaderData }) {
           <h1 className="text-xl font-bold">{product.name}</h1>
 
           <p className="text-text-02">{pickup.city}</p>
-
-          {/* location will be added when we fetch pickup information */}
 
           {/* pass the quantity and setQuantity so the child component can update our state */}
           <QuantitySelector
