@@ -102,9 +102,18 @@ export default function Reservation({ loaderData }) {
 
       {/* selected product */}
       <section className="flex gap-4 border-b border-border pb-4">
+        {/* the image takes up roughly one third of the page width */}
         <img
-          src={product.image_url}
+          src={product.thumbnail_url || product.image_url}
+          srcSet={
+            product.thumbnail_url
+              ? `${product.thumbnail_url} 400w, ${product.image_url} 800w`
+              : undefined
+          }
+          sizes="33vw"
           alt={product.name}
+          width={400}
+          height={400}
           className="w-1/3 aspect-square object-cover"
         />
 
