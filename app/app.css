@@ -16,6 +16,12 @@
   --color-surface: #FFFFFF;
   --color-border: #D4D4D4;
 
+    /* stronger borders for interactive controls */
+  --color-control-border: #707070;
+
+  /* shared keyboard focus colour */
+  --color-focus: #212121;
+
   /* semantic colours */
   --color-success: #34764A;
   --color-error: #B83232;
@@ -23,4 +29,14 @@
 
   /* typography */
   --font-sans: "Inter", sans-serif;
+}
+
+@layer base {
+  /* consistent focus indicator when navigating with a keyboard */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+
+    /* adds space between the element and its focus indicator */
+    outline-offset: 3px;
+  }
 }
