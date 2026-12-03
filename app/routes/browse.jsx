@@ -4,6 +4,11 @@ import ProductList from "../components/ProductList";
 import ProductFilters from "../components/ProductFilters";
 import SearchBar from "../components/SearchBar";
 
+// // defines the title for the product catalogue
+// export function meta() {
+//   return [{ title: "Browse products | Oddganic" }];
+// }
+
 // how many products we want to display on each page
 const productsPerPage = 6;
 
@@ -21,9 +26,7 @@ export async function clientLoader({ request }) {
   const pageNumber = Number(url.searchParams.get("page"));
 
   const page =
-    Number.isSafeInteger(pageNumber) && pageNumber > 0
-      ? pageNumber
-      : 1;
+    Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
 
   // calculate which products to fetch based on the current page
   const from = (page - 1) * productsPerPage;
@@ -37,7 +40,7 @@ export async function clientLoader({ request }) {
     // count is still needed for pagination and the total product count
     .select(
       "id, name, price, unit, available_quantity, image_url, thumbnail_url",
-      { count: "exact" }
+      { count: "exact" },
     )
     .eq("status", "available")
 
@@ -83,14 +86,7 @@ export async function clientLoader({ request }) {
 }
 
 export default function Browse({ loaderData }) {
-  const {
-    products,
-    page,
-    totalPages,
-    count,
-    category,
-    search,
-  } = loaderData;
+  const { products, page, totalPages, count, category, search } = loaderData;
 
   return (
     <main className="p-4 space-y-4">
@@ -103,10 +99,7 @@ export default function Browse({ loaderData }) {
         </p>
 
         {/* pass both values so filtering does not reset the search */}
-        <ProductFilters
-          category={category}
-          search={search}
-        />
+        <ProductFilters category={category} search={search} />
       </div>
 
       {/* show a message instead of an empty product list */}

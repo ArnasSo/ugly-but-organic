@@ -5,6 +5,17 @@ import ReservationSummary from "../components/ReservationSummary";
 import Button from "../components/Button";
 import { useNavigate } from "react-router";
 
+// includes the selected product in the reservation page title
+export function meta({ data }) {
+  const name = data?.product?.name;
+
+  return [
+    {
+      title: name ? `Reserve ${name} | Oddganic` : "Reservation | Oddganic",
+    },
+  ];
+}
+
 // fetches the selected product and its pickup location in one request
 export async function clientLoader({ params, request }) {
   const productId = params.productId;
@@ -17,7 +28,8 @@ export async function clientLoader({ params, request }) {
     .from("product_listings")
 
     // include the related pickup location instead of making a second request
-    .select(`
+    .select(
+      `
       id,
       name,
       price,
@@ -31,7 +43,8 @@ export async function clientLoader({ params, request }) {
         postal_code,
         city
       )
-    `)
+    `,
+    )
     .eq("id", productId)
     .eq("status", "available")
     .single();
@@ -187,15 +200,9 @@ export default function Reservation({ loaderData }) {
         <PickupTimeSelector />
 
         {/* reuse the product and quantity fetched through clientLoader */}
-        <ReservationSummary
-          product={product}
-          quantity={quantity}
-        />
+        <ReservationSummary product={product} quantity={quantity} />
 
-        <Button
-          type="submit"
-          className="bg-primary text-text-inverse w-full"
-        >
+        <Button type="submit" className="bg-primary text-text-inverse w-full">
           Confirm Reservation
         </Button>
       </form>
