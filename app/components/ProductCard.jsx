@@ -32,8 +32,10 @@ export default function ProductCard({ product, index }) {
       </p>
 
       {/* uses the product id to open its individual details page */}
+      {/* aria-label tells screen reader users which product they are selecting */}
       <Link
         to={`/product/${product.id}`}
+        aria-label={`Select ${product.name}`}
         className="block bg-primary text-white text-center rounded-md p-2"
       >
         Select
