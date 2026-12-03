@@ -5,37 +5,49 @@ import PickupInfo from "../components/PickupInfo";
 import FarmerCard from "../components/FarmerCard";
 import { Link } from "react-router";
 
-// fetches an individual product based on the id in the url
+// fetches the product and its pickup location in one request
 export async function clientLoader({ params }) {
-  // params contains the dynamic parts of our route
   const productId = params.id;
 
   const { data, error } = await supabase
     .from("product_listings")
-    .select("*")
 
-    // eq() means equal to, we only want the product with the matching id
+    // fetch product information and include its related pickup location
+    .select(`
+      id,
+      name,
+      price,
+      unit,
+      available_quantity,
+      image_url,
+      thumbnail_url,
+      description,
+      condition,
+      discount_reason,
+      pickup_locations (
+        name,
+        address,
+        postal_code,
+        city,
+        pickup_hours,
+        instructions
+      )
+    `)
     .eq("id", productId)
-
-    // single() returns one object instead of an array
     .single();
 
   if (error) {
     throw new Error(error.message);
   }
 
-  // fetch the pickup location using the pickup_location_id stored in the product
-  const { data: pickup, error: pickupError } = await supabase
-    .from("pickup_locations")
-    .select("*")
-    .eq("id", data.pickup_location_id)
-    .single();
+  // supabase returns the related pickup location inside the product object
+  const pickup = data.pickup_locations;
 
-  if (pickupError) {
-    throw new Error(pickupError.message);
+  if (!pickup) {
+    throw new Error("Pickup location not found");
   }
 
-  // return both objects so we can use them on the product page
+  // keep the same return structure so our jsx does not need to change
   return { product: data, pickup };
 }
 
