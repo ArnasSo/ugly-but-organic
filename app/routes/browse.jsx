@@ -14,13 +14,16 @@ export async function clientLoader({ request }) {
   // get the selected category from the url, default to all products
   const category = url.searchParams.get("category") || "";
 
-  // get the search term from the url
+  // get the search term and remove unnecessary spaces
   const search = url.searchParams.get("search")?.trim() || "";
 
   // convert the page parameter to a number, default to page 1
   const pageNumber = Number(url.searchParams.get("page"));
+
   const page =
-    Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
+    Number.isSafeInteger(pageNumber) && pageNumber > 0
+      ? pageNumber
+      : 1;
 
   // calculate which products to fetch based on the current page
   const from = (page - 1) * productsPerPage;
@@ -38,16 +41,16 @@ export async function clientLoader({ request }) {
     )
     .eq("status", "available")
 
-    // gt() means greater than, we only want products with more than 0 in stock
+    // gt() means greater than, only fetch products with stock available
     .gt("available_quantity", 0);
 
   // if a category is selected, add another condition to our query
-  // eq() means equal to, so only products from that category will be fetched
   if (category) {
     query = query.eq("category", category);
   }
 
-  // filter products by name
+  // ilike() searches by product name without being case sensitive
+  // the percentage signs allow matches anywhere in the product name
   if (search) {
     query = query.ilike("name", `%${search}%`);
   }
@@ -57,7 +60,10 @@ export async function clientLoader({ request }) {
     .order("id")
 
     // range() limits how many products we fetch for the current page
-    .range(from, to);
+    .range(from, to)
+
+    // allow outdated requests to be cancelled during navigation
+    .abortSignal(request.signal);
 
   if (error) {
     throw new Error(error.message);
@@ -66,29 +72,56 @@ export async function clientLoader({ request }) {
   // ceil() rounds up so remaining products get their own page
   const totalPages = Math.ceil(count / productsPerPage);
 
-  // return the products, pagination information and selected category
-  return { products: data, page, totalPages, count, category, search };
+  return {
+    products: data,
+    page,
+    totalPages,
+    count,
+    category,
+    search,
+  };
 }
 
 export default function Browse({ loaderData }) {
-  const { products, page, totalPages, count, category, search } = loaderData;
+  const {
+    products,
+    page,
+    totalPages,
+    count,
+    category,
+    search,
+  } = loaderData;
 
   return (
     <main className="p-4 space-y-4">
       <SearchBar search={search} category={category} />
 
       <div className="flex items-start justify-between gap-4">
-        <p>{count} products</p>
+        {/* status announces updated results without moving keyboard focus */}
+        <p role="status" aria-atomic="true">
+          {count === 1 ? "1 product" : `${count} products`}
+        </p>
 
-        <ProductFilters category={category} />
+        {/* pass both values so filtering does not reset the search */}
+        <ProductFilters
+          category={category}
+          search={search}
+        />
       </div>
 
-      <ProductList products={products} />
+      {/* show a message instead of an empty product list */}
+      {products.length === 0 ? (
+        <p className="py-6 text-center text-text-02">
+          No products found. Try another search or category.
+        </p>
+      ) : (
+        <ProductList products={products} />
+      )}
 
       {/* only display pagination if we have more than one page */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-4">
-          {/* keep the selected category when switching pages */}
+          {/* preserve search and category when switching pages */}
           {page > 1 && (
             <Link
               to={`?page=${page - 1}&category=${encodeURIComponent(category)}&search=${encodeURIComponent(search)}`}
