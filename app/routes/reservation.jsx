@@ -16,7 +16,11 @@ export async function clientLoader({ params, request }) {
 
   const { data: product, error } = await supabase
     .from("product_listings")
-    .select("*")
+
+    // only fetch the product information needed for the reservation
+    .select(
+      "id, name, price, unit, available_quantity, image_url, thumbnail_url, pickup_location_id"
+    )
     .eq("id", productId)
     .eq("status", "available")
     .single();
@@ -37,7 +41,9 @@ export async function clientLoader({ params, request }) {
   // get the pickup location associated with the selected product
   const { data: pickup, error: pickupError } = await supabase
     .from("pickup_locations")
-    .select("*")
+
+    // we only display the pickup location name and address on this page
+    .select("name, address, postal_code, city")
     .eq("id", product.pickup_location_id)
     .single();
 
