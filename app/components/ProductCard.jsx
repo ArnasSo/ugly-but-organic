@@ -1,9 +1,11 @@
 import { Link } from "react-router";
 
-// receives a single product from ProductList
-export default function ProductCard({ product }) {
+// receives a single product and its position from ProductList
+export default function ProductCard({ product, index }) {
   return (
     <article className="border rounded-md p-2">
+      {/* srcSet gives the browser two image resolutions to choose from */}
+      {/* sizes describes how much space the image takes on different screens */}
       <img
         src={product.thumbnail_url || product.image_url}
         srcSet={
@@ -12,6 +14,7 @@ export default function ProductCard({ product }) {
             : undefined
         }
         sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+        loading={index < 4 ? "eager" : "lazy"}
         alt={product.name}
         width={400}
         height={400}
