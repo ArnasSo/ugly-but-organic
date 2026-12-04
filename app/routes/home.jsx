@@ -39,7 +39,7 @@ export default function Home() {
       </section>
 
       {/* how it works */}
-      <section className="px-5 py-6">
+      <section id="how-it-works" className="px-5 py-6">
         <h2 className="text-xl font-bold">How it works</h2>
 
         <ol className="mt-5 flex flex-col gap-5">
