@@ -19,8 +19,8 @@ import {
 } from "../lib/reservationValidation";
 
 // includes the selected product in the browser tab title
-export function meta({ data }) {
-  const name = data?.product?.name;
+export function meta({ loaderData }) {
+  const name = loaderData?.product?.name;
 
   return [
     {

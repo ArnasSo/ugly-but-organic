@@ -1,21 +1,31 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Form } from "react-router";
 import Button from "./Button";
 
 // receives the selected category and active search from the browse page
 export default function ProductFilters({ category, search }) {
-  // useState allows us to keep track of whether the filter menu is open
+  // keeps track of whether the filter menu is open
   const [isOpen, setIsOpen] = useState(false);
+
+  // stores a reference to the filter button
+  const filterButtonRef = useRef(null);
+
+  // closes the filter menu and returns keyboard focus to the button
+  function handleSubmit() {
+    setIsOpen(false);
+    filterButtonRef.current?.focus();
+  }
 
   return (
     <div>
-      {/* clicking the button changes isOpen to its opposite value */}
       <Button
+        ref={filterButtonRef}
         aria-expanded={isOpen}
-        className="border border-border bg-surface text-text-01 flex items-center gap-2"
+        aria-controls="product-filters"
+        className="border border-control-border bg-surface text-text-01 flex items-center gap-2"
         onClick={() => setIsOpen(!isOpen)}
       >
-        {/* using an svg for the filter icon so we dont need an icon library */}
+        {/* decorative icon hidden from screen readers */}
         <svg
           width="20"
           height="20"
@@ -30,43 +40,38 @@ export default function ProductFilters({ category, search }) {
         Filters
       </Button>
 
-      {/* the form is only rendered when isOpen is true */}
-      {isOpen && (
-        // using react router Form with get method to update the url
-        // onSubmit closes the filter menu after applying the filter
-        <Form
-          id="product-filters"
-          hidden={!isOpen}
-          method="get"
-          // className="border border-border bg-surface rounded-md p-4 mt-2 space-y-3"
-          // onSubmit={() => setIsOpen(false)}
+      {/* keeps the form in the dom but hides it when closed */}
+      <Form
+        id="product-filters"
+        hidden={!isOpen}
+        method="get"
+        className="border border-border bg-surface rounded-md p-4 mt-2 space-y-3"
+        onSubmit={handleSubmit}
+      >
+        {/* connects the label to the select element */}
+        <label htmlFor="category">Category</label>
+
+        {/* resets the selected option when the active category changes */}
+        <select
+          key={category}
+          id="category"
+          name="category"
+          defaultValue={category}
+          className="block w-full border border-control-border rounded-md p-2"
         >
-          {/* htmlFor connects the label to the select element with the same id */}
-          <label htmlFor="category">Category</label>
+          <option value="">All products</option>
+          <option value="Vegetables">Vegetables</option>
+          <option value="Fruits">Fruits</option>
+        </select>
 
-          {/* defaultValue keeps the previously selected category visible */}
-          <select
-            id="category"
-            name="category"
-            defaultValue={category}
-            className="block w-full border border-border rounded-md p-2"
-          >
-            {/* an empty value means we dont want to filter by category */}
-            <option value="">All products</option>
-            <option value="Vegetables">Vegetables</option>
-            <option value="Fruits">Fruits</option>
-          </select>
+        {/* preserve the active search when applying a category */}
+        <input type="hidden" name="search" value={search} />
 
-          {/* preserve the active search when applying a category */}
-          <input type="hidden" name="search" value={search} />
+        {/* start from the first page when applying filters */}
+        <input type="hidden" name="page" value="1" />
 
-          {/* start from the first page when applying filters */}
-          <input type="hidden" name="page" value="1" />
-
-          {/* submitting the form triggers our clientLoader */}
-          <Button type="submit">Apply filters</Button>
-        </Form>
-      )}
+        <Button type="submit">Apply filters</Button>
+      </Form>
     </div>
   );
 }

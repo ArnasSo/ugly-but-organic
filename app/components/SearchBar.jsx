@@ -122,7 +122,7 @@ export default function SearchBar({ search, category }) {
   return (
     <section className="px-8 py-6">
       <h1 tabIndex={-1} className="text-xl font-bold text-text-01">
-        Odd looks. Organic goodness.
+        Browse products
       </h1>
 
       <p className="mt-2 text-sm font-normal text-text-02">
