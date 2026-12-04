@@ -9,6 +9,7 @@ import {
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import RouteFocus from "./components/RouteFocus";
 
 import "./app.css";
 
@@ -37,10 +38,9 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-background text-text-01">
       <Header />
 
-      {/* outlet renders the page that matches the current url */}
-      {/* flex-1 fills the remaining space so the footer stays at the bottom */}
       <div className="flex-1">
         <Outlet />
+        <RouteFocus />
       </div>
 
       <Footer />
