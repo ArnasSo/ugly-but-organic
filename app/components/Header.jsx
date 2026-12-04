@@ -43,7 +43,7 @@ export default function Header() {
       </div>
 
       {/* keep the navigation available in the dom so aria-controls can reference it */}
-      <Navigation isOpen={isMenuOpen} onClose={closeMenu} />
+      <Navigation isMenuOpen={isMenuOpen} onClose={closeMenu} />
     </header>
   );
 }
