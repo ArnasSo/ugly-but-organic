@@ -11,9 +11,9 @@ export default function ProductFilters({ category, search }) {
     <div>
       {/* clicking the button changes isOpen to its opposite value */}
       <Button
+        aria-expanded={isOpen}
         className="border border-border bg-surface text-text-01 flex items-center gap-2"
         onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
       >
         {/* using an svg for the filter icon so we dont need an icon library */}
         <svg
@@ -35,9 +35,11 @@ export default function ProductFilters({ category, search }) {
         // using react router Form with get method to update the url
         // onSubmit closes the filter menu after applying the filter
         <Form
+          id="product-filters"
+          hidden={!isOpen}
           method="get"
-          className="border border-border bg-surface rounded-md p-4 mt-2 space-y-3"
-          onSubmit={() => setIsOpen(false)}
+          // className="border border-border bg-surface rounded-md p-4 mt-2 space-y-3"
+          // onSubmit={() => setIsOpen(false)}
         >
           {/* htmlFor connects the label to the select element with the same id */}
           <label htmlFor="category">Category</label>
