@@ -5,6 +5,13 @@ import PickupInfo from "../components/PickupInfo";
 import FarmerCard from "../components/FarmerCard";
 import { Link } from "react-router";
 
+// uses the product returned by our loader to create a descriptive page title
+export function meta({ loaderData }) {
+  const name = loaderData?.product?.name || "Product details";
+
+  return [{ title: `${name} | Oddganic` }];
+}
+
 // fetches the product and its pickup location in one request
 export async function clientLoader({ params }) {
   const productId = params.id;
@@ -13,7 +20,8 @@ export async function clientLoader({ params }) {
     .from("product_listings")
 
     // fetch product information and include its related pickup location
-    .select(`
+    .select(
+      `
       id,
       name,
       price,
@@ -32,7 +40,8 @@ export async function clientLoader({ params }) {
         pickup_hours,
         instructions
       )
-    `)
+    `,
+    )
     .eq("id", productId)
     .single();
 
@@ -76,10 +85,11 @@ export default function Product({ loaderData }) {
       />
 
       <div className="p-4 space-y-6">
-
         {/* main product details */}
         <section className="space-y-2">
-          <h1 className="text-xl font-bold">{product.name}</h1>
+          <h1 tabIndex={-1} className="text-xl font-bold">
+            {product.name}
+          </h1>
 
           <p className="text-text-02">{pickup.city}</p>
 
@@ -92,9 +102,7 @@ export default function Product({ loaderData }) {
           />
 
           {/* toFixed(2) displays the price with two decimal places */}
-          <p className="text-xl font-bold">
-            {totalPrice.toFixed(2)} DKK
-          </p>
+          <p className="text-xl font-bold">{totalPrice.toFixed(2)} DKK</p>
 
           {/* pass the product id and selected quantity through the url */}
           <Link
@@ -116,9 +124,7 @@ export default function Product({ loaderData }) {
 
         {/* product information fetched from supabase */}
         <section className="space-y-2">
-          <h2 className="text-lg font-bold">
-            Product information
-          </h2>
+          <h2 className="text-lg font-bold">Product information</h2>
 
           <ul className="list-disc pl-5">
             <li>{product.description}</li>
@@ -130,7 +136,6 @@ export default function Product({ loaderData }) {
         <PickupInfo pickup={pickup} />
 
         <FarmerCard />
-
       </div>
     </main>
   );

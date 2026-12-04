@@ -1,6 +1,11 @@
 import { Link } from "react-router";
 import { supabase } from "../lib/supabase";
 
+// defines the title for the reservation details page
+export function meta() {
+  return [{ title: "Reservation details | Oddganic" }];
+}
+
 // fetches the reservation using the id from the url
 export async function clientLoader({ params }) {
   // rpc() calls our database function and returns the reservation details
@@ -26,7 +31,7 @@ export default function Confirmation({ loaderData }) {
   return (
     <main className="p-4 space-y-6">
       <section className="text-center space-y-3">
-        <h1 className="text-xl font-bold">
+        <h1 tabIndex={-1} className="text-xl font-bold">
           {reservation.status === "confirmed"
             ? "Thanks for your reservation!"
             : "Reservation details"}
@@ -53,8 +58,7 @@ export default function Confirmation({ loaderData }) {
           <p className="font-semibold">{reservation.pickup_name}</p>
 
           <p>
-            {reservation.address}, {reservation.postal_code}{" "}
-            {reservation.city}
+            {reservation.address}, {reservation.postal_code} {reservation.city}
           </p>
         </div>
 
@@ -65,8 +69,7 @@ export default function Confirmation({ loaderData }) {
 
         {/* slice(0, 5) removes the seconds from the pickup time */}
         <p>
-          Pickup time:{" "}
-          <strong>{reservation.pickup_time?.slice(0, 5)}</strong>
+          Pickup time: <strong>{reservation.pickup_time?.slice(0, 5)}</strong>
         </p>
       </section>
 
@@ -90,9 +93,7 @@ export default function Confirmation({ loaderData }) {
           />
 
           <div className="flex-1 space-y-2">
-            <h3 className="font-semibold">
-              {reservation.product_name}
-            </h3>
+            <h3 className="font-semibold">{reservation.product_name}</h3>
 
             <p className="text-sm">
               Quantity: {reservation.quantity} {reservation.unit}
