@@ -1,59 +1,87 @@
-export default function PickupTimeSelector() {
-  // available pickup times stored in an array so we can use map()
-  const pickupTimes = [
-    "09:00",
-    "10:00",
-    "11:00",
-    "12:00",
-    "13:00",
-    "14:00",
-    "15:00",
-    "16:00",
-  ];
+import { pickupTimes } from "../lib/reservationValidation";
 
+export default function PickupTimeSelector({
+  error,
+  onChange,
+}) {
   return (
     <section className="space-y-2">
-      <h2 className="text-lg font-bold">Preferred Pickup Time</h2>
+      <h2 className="text-lg font-bold">
+        Preferred Pickup Time
+      </h2>
 
-      <p id="pickup-time-description" className="text-sm text-text-02">
+      <p
+        id="pickup-time-description"
+        className="text-sm text-text-02"
+      >
         Select an approximate time so the farmer can prepare your order.
       </p>
 
-      {/* fieldset groups the related radio inputs */}
-      <fieldset aria-describedby="pickup-time-description">
-        {/* legend provides an accessible name for the radio group */}
-        <legend className="sr-only">Preferred Pickup Time</legend>
+      {/* include the error message in the group description when needed */}
+      <fieldset
+        aria-describedby={
+          error
+            ? "pickup-time-description pickup_time-error"
+            : "pickup-time-description"
+        }
+      >
+        <legend className="sr-only">
+          Preferred Pickup Time (required)
+        </legend>
 
         <div className="grid grid-cols-4 gap-2">
-          {/* map() creates a selectable option for each time in our array */}
-          {pickupTimes.map((time) => (
+          {pickupTimes.map((time, index) => (
             <label key={time} className="cursor-pointer">
-              {/* radio inputs with the same name only allow one selection */}
+
+              {/* give the first radio an id so we can focus it after validation */}
               <input
+                id={
+                  index === 0
+                    ? "pickup_time"
+                    : `pickup-time-${index}`
+                }
                 type="radio"
                 name="pickup_time"
                 value={time}
                 required
+                onChange={onChange}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={
+                  error ? "pickup_time-error" : undefined
+                }
                 className="peer sr-only"
               />
 
-              {/* peer-checked changes the styling when the radio is selected */}
+              {/* preserve native radio behaviour and visible keyboard focus */}
               <span
-                className="block border border-control-border
-    rounded-lg bg-surface py-3 text-center text-sm
-    peer-checked:bg-primary
-    peer-checked:border-primary
-    peer-checked:text-text-inverse
-    peer-focus-visible:outline-2
-    peer-focus-visible:outline-offset-2
-    peer-focus-visible:outline-focus"
+                className={`block border rounded-lg
+                  bg-surface py-3 text-center text-sm
+                  peer-checked:bg-primary
+                  peer-checked:border-primary
+                  peer-checked:text-text-inverse
+                  peer-focus-visible:outline-2
+                  peer-focus-visible:outline-offset-2
+                  peer-focus-visible:outline-focus
+                  ${error ? "border-error" : "border-control-border"}`}
               >
                 {time}
               </span>
+
             </label>
           ))}
         </div>
       </fieldset>
+
+      <div aria-live="polite">
+        {error && (
+          <p
+            id="pickup_time-error"
+            className="text-sm text-error"
+          >
+            Error: {error}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

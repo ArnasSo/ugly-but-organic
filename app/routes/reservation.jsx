@@ -3,47 +3,46 @@ import Input from "../components/Input";
 import PickupTimeSelector from "../components/PickupTimeSelector";
 import ReservationSummary from "../components/ReservationSummary";
 import Button from "../components/Button";
-import { useNavigate } from "react-router";
 
-// includes the selected product in the reservation page title
+import {
+  Form,
+  redirect,
+  useActionData,
+  useNavigation,
+} from "react-router";
+
+import { useEffect, useState } from "react";
+
+import {
+  validateField,
+  validateReservation,
+} from "../lib/reservationValidation";
+
+// includes the selected product in the browser tab title
 export function meta({ data }) {
   const name = data?.product?.name;
 
   return [
     {
-      title: name ? `Reserve ${name} | Oddganic` : "Reservation | Oddganic",
+      title: name
+        ? `Reserve ${name} | Oddganic`
+        : "Reservation | Oddganic",
     },
   ];
 }
 
-// fetches the selected product and its pickup location in one request
+// fetches the selected product and its pickup information
 export async function clientLoader({ params, request }) {
   const productId = params.productId;
 
-  // get the selected quantity from the url
+  // get the quantity from the url
   const url = new URL(request.url);
   const quantity = Number(url.searchParams.get("quantity") || 1);
 
   const { data: product, error } = await supabase
     .from("product_listings")
-
-    // include the related pickup location instead of making a second request
     .select(
-      `
-      id,
-      name,
-      price,
-      unit,
-      available_quantity,
-      image_url,
-      thumbnail_url,
-      pickup_locations (
-        name,
-        address,
-        postal_code,
-        city
-      )
-    `,
+      "id, name, price, unit, available_quantity, image_url, thumbnail_url, pickup_location_id"
     )
     .eq("id", productId)
     .eq("status", "available")
@@ -53,7 +52,7 @@ export async function clientLoader({ params, request }) {
     throw new Error(error.message);
   }
 
-  // make sure the requested quantity is valid
+  // check that the quantity is a whole number and within available stock
   if (
     !Number.isInteger(quantity) ||
     quantity < 1 ||
@@ -62,73 +61,191 @@ export async function clientLoader({ params, request }) {
     throw new Error("Invalid product quantity");
   }
 
-  // get the pickup location from the nested response
-  const pickup = product.pickup_locations;
+  const { data: pickup, error: pickupError } = await supabase
+    .from("pickup_locations")
+    .select("name, address, postal_code, city")
+    .eq("id", product.pickup_location_id)
+    .single();
 
-  if (!pickup) {
-    throw new Error("Pickup location not found");
+  if (pickupError) {
+    throw new Error(pickupError.message);
   }
 
   return { product, pickup, quantity };
 }
 
+// clientAction handles the submitted form on the client
+export async function clientAction({ request, params }) {
+  // read the submitted values from the form
+  const formData = await request.formData();
+
+  const values = {
+    name: String(formData.get("name") || "").trim(),
+    email: String(formData.get("email") || "").trim(),
+    phone: String(formData.get("phone") || "").trim(),
+    pickup_time: String(formData.get("pickup_time") || ""),
+  };
+
+  // validate all fields before creating a reservation
+  const errors = validateReservation(values);
+
+  // Object.keys() returns the names of the fields containing errors
+  if (Object.keys(errors).length > 0) {
+    return { errors };
+  }
+
+  // get the requested quantity from the current reservation url
+  const url = new URL(request.url);
+  const quantity = Number(url.searchParams.get("quantity") || 1);
+
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    return {
+      formError: "The selected quantity is invalid.",
+    };
+  }
+
+  // the database function checks stock and calculates the actual price
+  const { data, error } = await supabase.rpc("create_reservation", {
+    p_product_id: params.productId,
+    p_quantity: quantity,
+    p_name: values.name,
+    p_email: values.email,
+    p_phone: values.phone,
+    p_pickup_time: values.pickup_time,
+  });
+
+  // display a readable message instead of exposing database error details
+  if (error || !data) {
+    return {
+      formError:
+        "We could not complete your reservation. Check product availability and try again.",
+    };
+  }
+
+  // redirect only after the reservation has been created successfully
+  return redirect(`/reservation/${data}`);
+}
+
 export default function Reservation({ loaderData }) {
   const { product, pickup, quantity } = loaderData;
 
-  // calculate the total using the price fetched from supabase
   const totalPrice = product.price * quantity;
 
-  // useNavigate allows us to redirect the user after a successful reservation
-  const navigate = useNavigate();
+  // useActionData contains the validation results returned by clientAction
+  const actionData = useActionData();
 
-  async function handleSubmit(event) {
-    // prevent the browser from reloading the page
-    event.preventDefault();
+  // useNavigation tells us if a form submission or navigation is in progress
+  const navigation = useNavigation();
+  const isSubmitting = navigation.state !== "idle";
 
-    // collect the values from our form inputs
-    const formData = new FormData(event.currentTarget);
+  // store the errors so we can update them while the user corrects fields
+  const [errors, setErrors] = useState({});
 
-    const name = formData.get("name");
-    const email = formData.get("email");
-    const phone = formData.get("phone");
-    const pickupTime = formData.get("pickup_time");
+  useEffect(() => {
+    if (actionData) {
+      // replace previous field errors with the latest validation results
+      setErrors(actionData.errors || {});
+    }
+  }, [actionData]);
 
-    // trim() removes extra spaces so users cannot submit empty contact details
-    if (!name.trim() || !email.trim() || !phone.trim() || !pickupTime) {
-      alert("Please fill in all fields.");
+  useEffect(() => {
+    if (!actionData) {
       return;
     }
 
-    // rpc() allows us to call a function created in our supabase database
-    // the parameter names must match the ones defined in our sql function
-    const { data, error } = await supabase.rpc("create_reservation", {
-      p_product_id: product.id,
-      p_quantity: quantity,
-      p_name: name,
-      p_email: email,
-      p_phone: phone,
-      p_pickup_time: pickupTime,
-    });
+    // find the first invalid field in the order of the form
+    const fields = [
+      "name",
+      "email",
+      "phone",
+      "pickup_time",
+    ];
 
-    // stop the submission if supabase returns an error
-    if (error) {
-      alert(error.message);
-      return;
+    const firstError = fields.find(
+      (field) => actionData.errors?.[field]
+    );
+
+    if (firstError) {
+      // move focus after the error messages have been rendered
+      const frame = requestAnimationFrame(() => {
+        document.getElementById(firstError)?.focus();
+      });
+
+      return () => cancelAnimationFrame(frame);
     }
 
-    // data contains the reservation id returned by our database function
-    navigate(`/reservation/${data}`);
+    // focus the general error message if the database request failed
+    if (actionData.formError) {
+      document.getElementById("reservation-error")?.focus();
+    }
+  }, [actionData]);
+
+  function handleBlur(event) {
+    const { name, value } = event.target;
+
+    // validate the field when the user leaves it
+    const error = validateField(name, value);
+
+    // preserve the other field errors while updating this one
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      [name]: error,
+    }));
+  }
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    // only validate while typing if the field already has an error
+    if (errors[name]) {
+      setErrors((previousErrors) => ({
+        ...previousErrors,
+        [name]: validateField(name, value),
+      }));
+    }
+  }
+
+  function handlePickupChange(event) {
+    // remove the pickup time error once a valid option is selected
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      pickup_time: validateField(
+        "pickup_time",
+        event.target.value
+      ),
+    }));
+  }
+
+  function handleFormKeyDown(event) {
+    // prevent enter from submitting while interacting with input fields
+    // enter and space still work on the confirmation button
+    if (
+      event.key === "Enter" &&
+      event.target.tagName === "INPUT" &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+    }
+  }
+
+  function handleSubmit(event) {
+    // prevent another submission while one is already in progress
+    if (isSubmitting) {
+      event.preventDefault();
+    }
   }
 
   return (
     <main className="p-4 space-y-6">
-      <h1 tabIndex={-1} className="text-xl font-bold text-center">
+      <h1
+        tabIndex={-1}
+        className="text-xl font-bold text-center"
+      >
         Reservation
       </h1>
 
       {/* selected product */}
       <section className="flex gap-4 border-b border-border pb-4">
-        {/* the image takes up roughly one third of the page width */}
         <img
           src={product.thumbnail_url || product.image_url}
           srcSet={
@@ -144,7 +261,9 @@ export default function Reservation({ loaderData }) {
         />
 
         <div className="flex-1 space-y-2">
-          <h2 className="font-bold">{product.name}</h2>
+          <h2 className="font-bold">
+            {product.name}
+          </h2>
 
           <p className="text-sm">
             Quantity: {quantity} {product.unit}
@@ -158,56 +277,115 @@ export default function Reservation({ loaderData }) {
 
       {/* collection address associated with the product */}
       <section className="space-y-2">
-        <h2 className="text-lg font-bold">Pickup Details</h2>
+        <h2 className="text-lg font-bold">
+          Pickup Details
+        </h2>
 
-        <p className="font-medium">{pickup.name}</p>
+        <p className="font-medium">
+          {pickup.name}
+        </p>
 
         <p>
           {pickup.address}, {pickup.postal_code} {pickup.city}
         </p>
       </section>
 
-      <form className="space-y-6" onSubmit={handleSubmit}>
+      {/* react router Form submits the values to clientAction */}
+      {/* noValidate lets us display our own accessible validation messages */}
+      <Form
+        method="post"
+        noValidate
+        className="space-y-6"
+        onKeyDown={handleFormKeyDown}
+        onSubmit={handleSubmit}
+      >
         <section className="space-y-3">
-          <h2 className="text-lg font-bold">Contact details</h2>
+          <h2 className="text-lg font-bold">
+            Contact details
+          </h2>
 
           <p className="text-sm text-text-02">
             Enter your contact details for your reservation.
           </p>
 
-          {/* name identifies each input when we retrieve the submitted form data */}
           <Input
             label="Full name"
             name="name"
             placeholder="Enter your full name"
+            autoComplete="name"
+            required
+            error={errors.name}
+            onBlur={handleBlur}
+            onChange={handleChange}
           />
 
-          {/* email type allows the browser to check the email format */}
           <Input
             label="Email address"
             name="email"
             type="email"
             placeholder="Enter your email"
+            autoComplete="email"
+            required
+            error={errors.email}
+            onBlur={handleBlur}
+            onChange={handleChange}
           />
 
-          {/* tel displays a phone-friendly keyboard on mobile devices */}
           <Input
             label="Phone number"
             name="phone"
             type="tel"
             placeholder="Enter your phone number"
+            autoComplete="tel"
+            required
+            error={errors.phone}
+            onBlur={handleBlur}
+            onChange={handleChange}
           />
         </section>
 
-        <PickupTimeSelector />
+        <PickupTimeSelector
+          error={errors.pickup_time}
+          onChange={handlePickupChange}
+        />
 
-        {/* reuse the product and quantity fetched through clientLoader */}
-        <ReservationSummary product={product} quantity={quantity} />
+        <ReservationSummary
+          product={product}
+          quantity={quantity}
+        />
 
-        <Button type="submit" className="bg-primary text-text-inverse w-full">
-          Confirm Reservation
+        {/* display a general error if the reservation could not be created */}
+        {actionData?.formError && !isSubmitting && (
+          <p
+            id="reservation-error"
+            tabIndex={-1}
+            role="alert"
+            className="border border-error rounded-md p-3 text-sm text-error"
+          >
+            Error: {actionData.formError}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="bg-primary text-text-inverse w-full"
+        >
+          {isSubmitting
+            ? "Confirming..."
+            : "Confirm Reservation"}
         </Button>
-      </form>
+
+        {/* communicate the submission state without moving focus */}
+        <p
+          role="status"
+          className="text-sm text-text-02"
+        >
+          {isSubmitting
+            ? "Your reservation is being processed."
+            : ""}
+        </p>
+      </Form>
     </main>
   );
 }
