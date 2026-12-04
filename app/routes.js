@@ -7,4 +7,6 @@ export default [
   route("product/:id", "routes/product.jsx"),
   route("reserve/:productId", "routes/reservation.jsx"),
   route("reservation/:id", "routes/confirmation.jsx"),
+  // display the not found page when no other route matches
+  route("*", "routes/not-found.jsx"),
 ];

@@ -39,7 +39,7 @@ export default function Home() {
       </section>
 
       {/* how it works */}
-      <section className="px-5 py-6">
+      <section id="how-it-works" className="px-5 py-6">
         <h2 className="text-xl font-bold">How it works</h2>
 
         <ol className="mt-5 flex flex-col gap-5">
@@ -107,23 +107,28 @@ export default function Home() {
             directly with local farmers.
           </p>
 
-          {/* lazy loading allows the browser to defer images further down the page */}
-          <img
-            src="/images/home/restaurant.webp"
-            alt="Chef plating beetroot with plates of rocket salad nearby"
-            loading="lazy"
-            className="mt-4 aspect-video w-full rounded-md
-  bg-white/10 object-cover"
-          />
+          {/* link to the restaurant page */}
+          <Link
+            to="/restaurants"
+            aria-label="Explore organic produce for restaurants"
+            className="mt-4 block rounded-md focus-visible:outline-white"
+          >
+            <img
+              src="/images/home/restaurant.webp"
+              alt="Chef plating beetroot with plates of rocket salad nearby"
+              loading="lazy"
+              className="aspect-video w-full rounded-md bg-white/10 object-cover"
+            />
+          </Link>
 
-          <button
-            type="button"
-            disabled
-            className="mt-4 w-full rounded-md bg-secondary px-4 py-3
-            text-sm font-medium text-text-01"
+          <Link
+            to="/restaurants"
+            className="mt-4 block w-full rounded-md bg-secondary px-4 py-3
+    text-center text-sm font-medium text-text-01
+    focus-visible:outline-white"
           >
             Find local organic suppliers
-          </button>
+          </Link>
         </div>
       </section>
     </main>
