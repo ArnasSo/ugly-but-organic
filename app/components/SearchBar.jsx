@@ -50,11 +50,7 @@ export default function SearchBar({ search, category }) {
 
     // wait for at least 3 characters when searching automatically
     // an empty search is allowed so users can clear their search
-    if (
-      automatic &&
-      searchTerm.length > 0 &&
-      searchTerm.length < 3
-    ) {
+    if (automatic && searchTerm.length > 0 && searchTerm.length < 3) {
       return;
     }
 
@@ -70,8 +66,7 @@ export default function SearchBar({ search, category }) {
     const pendingSearch = pendingParams?.get("search")?.trim() || "";
     const pendingCategory = pendingParams?.get("category") || "";
 
-    const isPendingBrowse =
-      pendingLocation?.pathname === "/browse";
+    const isPendingBrowse = pendingLocation?.pathname === "/browse";
 
     // avoid submitting the same search while it is already loading
     if (
@@ -126,7 +121,7 @@ export default function SearchBar({ search, category }) {
 
   return (
     <section className="px-8 py-6">
-      <h1 className="text-xl font-bold text-text-01">
+      <h1 tabIndex={-1} className="text-xl font-bold text-text-01">
         Odd looks. Organic goodness.
       </h1>
 
@@ -156,8 +151,8 @@ export default function SearchBar({ search, category }) {
         />
 
         <p className="mt-2 text-xs text-text-02">
-          Enter at least 3 characters to search automatically.
-          Press Enter to search sooner.
+          Enter at least 3 characters to search automatically. Press Enter to
+          search sooner.
         </p>
 
         {/* keep the selected category and reset pagination */}

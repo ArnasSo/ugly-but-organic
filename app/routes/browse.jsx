@@ -4,10 +4,10 @@ import ProductList from "../components/ProductList";
 import ProductFilters from "../components/ProductFilters";
 import SearchBar from "../components/SearchBar";
 
-// // defines the title for the product catalogue
-// export function meta() {
-//   return [{ title: "Browse products | Oddganic" }];
-// }
+// defines the title for the product catalogue
+export function meta() {
+  return [{ title: "Browse products | Oddganic" }];
+}
 
 // how many products we want to display on each page
 const productsPerPage = 6;
